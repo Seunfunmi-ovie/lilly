@@ -1,0 +1,25 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: lilly
+      POSTGRES_PASSWORD: lilly
+      POSTGRES_DB: lilly
+    ports:
+      - "5432:5432"
+    volumes:
+      - lilly_pgdata:/var/lib/postgresql/data
+
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg2://lilly:lilly@db:5432/lilly
+      SECRET_KEY: dev-compose-secret-key-change-me
+      SCHEDULER_ENABLED: "true"
+    depends_on:
+      - db
+
+volumes:
+  lilly_pgdata:
