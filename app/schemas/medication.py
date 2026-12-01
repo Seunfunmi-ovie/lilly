@@ -13,6 +13,7 @@ class MedicationCreateRequest(BaseModel):
     route: RouteType = "oral"
     frequency_per_day: int = Field(default=1, ge=1, le=8)
     schedule_times: list[str] = Field(default_factory=lambda: ["09:00"], min_length=1)
+    duration_days: int | None = Field(default=None, ge=1, le=3650)
     start_date: date
     end_date: date | None = None
     is_ongoing: bool = False
@@ -27,6 +28,8 @@ class MedicationUpdateRequest(BaseModel):
     route: RouteType | None = None
     frequency_per_day: int | None = Field(default=None, ge=1, le=8)
     schedule_times: list[str] | None = None
+    duration_days: int | None = Field(default=None, ge=1, le=3650)
+    start_date: date | None = None
     end_date: date | None = None
     is_ongoing: bool | None = None
     prescribing_vet: str | None = None
@@ -38,11 +41,13 @@ class MedicationUpdateRequest(BaseModel):
 class MedicationResponse(BaseModel):
     id: int
     pet_id: int
+    prescribed_by_vet_id: int | None = None
     name: str
     dose_text: str
     route: str
     frequency_per_day: int
     schedule_times: list[str]
+    duration_days: int | None = None
     start_date: date
     end_date: date | None
     is_ongoing: bool

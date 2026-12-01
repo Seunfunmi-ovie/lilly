@@ -1,11 +1,13 @@
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
+from app.core.email_service import email_service
 from app.models.medication import Medication, MedicationDoseLog
 from app.models.pet import Pet
-from app.models.user import User
+from app.models.user import User, VetDoctor
 from app.repositories.medication_repository import MedicationRepository
+from app.repositories.user_repository import UserRepository
 from app.schemas.medication import (
     DoseLogCreateRequest,
     DoseLogResponse,
@@ -22,40 +24,100 @@ def _as_utc(dt: datetime) -> datetime:
     return dt.astimezone(timezone.utc)
 
 
+def _resolve_end_date(
+    start_date: date,
+    duration_days: int | None,
+    end_date: date | None,
+    is_ongoing: bool,
+) -> date | None:
+    if is_ongoing:
+        return None
+    if end_date is not None:
+        return end_date
+    if duration_days is not None:
+        return start_date + timedelta(days=duration_days - 1)
+    return None
+
+
 class MedicationService:
     def __init__(self, db: Session) -> None:
         self.db = db
         self.repo = MedicationRepository(db)
+        self.user_repo = UserRepository(db)
 
     def list_medications(self, pet: Pet, active_only: bool = False) -> list[MedicationResponse]:
         meds = self.repo.list_for_pet(pet.id, active_only=active_only)
         return [MedicationResponse.model_validate(m) for m in meds]
 
-    def create_medication(self, pet: Pet, req: MedicationCreateRequest) -> MedicationResponse:
+    def create_medication(
+        self,
+        pet: Pet,
+        req: MedicationCreateRequest,
+        vet_user: User | None = None,
+        vet_profile: VetDoctor | None = None,
+    ) -> MedicationResponse:
+        computed_end = _resolve_end_date(
+            req.start_date, req.duration_days, req.end_date, req.is_ongoing
+        )
+        duration = req.duration_days
+        if duration is None and computed_end is not None and computed_end >= req.start_date:
+            duration = (computed_end - req.start_date).days + 1
+
+        prescriber = req.prescribing_vet
+        if not prescriber and vet_user is not None:
+            prescriber = (
+                vet_user.name
+                if vet_user.name.lower().startswith("dr.")
+                else f"Dr. {vet_user.name}"
+            )
+
         med = Medication(
             pet_id=pet.id,
+            prescribed_by_vet_id=vet_profile.id if vet_profile else None,
             name=req.name.strip(),
             dose_text=req.dose_text.strip(),
             route=req.route,
             frequency_per_day=req.frequency_per_day,
             schedule_times=sorted(req.schedule_times),
+            duration_days=duration,
             start_date=req.start_date,
-            end_date=req.end_date,
+            end_date=computed_end,
             is_ongoing=req.is_ongoing,
-            prescribing_vet=req.prescribing_vet,
+            prescribing_vet=prescriber,
             instructions=req.instructions,
             allergy_interaction_notes=req.allergy_interaction_notes,
             is_active=True,
         )
         med = self.repo.save_medication(med)
+
+        owner = self.user_repo.get_by_id(pet.owner_id)
+        if owner is not None and vet_user is not None:
+            days_label = f"{duration} day(s)" if duration else ("ongoing" if req.is_ongoing else "scheduled")
+            email_service.send_email(
+                to_email=owner.email,
+                subject=f"[Lilly Pet Tracker] New prescription for {pet.name}",
+                body=(
+                    f"{prescriber} prescribed {med.name} ({med.dose_text}, {med.route}) "
+                    f"for {pet.name} starting {med.start_date.isoformat()} ({days_label})."
+                ),
+            )
+
         return MedicationResponse.model_validate(med)
 
-    def update_medication(self, pet: Pet, medication_id: int, req: MedicationUpdateRequest) -> MedicationResponse:
+    def update_medication(
+        self, pet: Pet, medication_id: int, req: MedicationUpdateRequest
+    ) -> MedicationResponse:
         med = self.repo.get_for_pet(medication_id, pet.id)
         if med is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Medication not found")
-        for field, val in req.model_dump(exclude_unset=True).items():
+        updates = req.model_dump(exclude_unset=True)
+        for field, val in updates.items():
             setattr(med, field, sorted(val) if field == "schedule_times" and val else val)
+
+        if "duration_days" in updates and "end_date" not in updates and med.duration_days is not None:
+            med.end_date = _resolve_end_date(
+                med.start_date, med.duration_days, None, med.is_ongoing
+            )
         med = self.repo.save_medication(med)
         return MedicationResponse.model_validate(med)
 
@@ -65,7 +127,6 @@ class MedicationService:
         meds = self.repo.list_for_pet(pet.id, active_only=True)
         logs = self.repo.list_dose_logs(pet.id, limit=200)
 
-        # Map (medication_id, scheduled_hhmm_date) -> latest dose log
         log_map: dict[tuple[int, str], MedicationDoseLog] = {}
         for log in logs:
             sched = _as_utc(log.scheduled_for)

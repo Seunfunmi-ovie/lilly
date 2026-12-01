@@ -25,7 +25,7 @@ _DOG_CUTOFFS_MONTHS: dict[str, tuple[int, int, int, int]] = {
 
 
 def compute_age_months(birth_date: date, as_of: date | None = None) -> float:
-    """Compute approximate age in months from birth_date to as_of (default today)."""
+    #Compute approximate age in months from birth_date to as_of (default today).
     ref = as_of or date.today()
     if birth_date > ref:
         return 0.0
@@ -40,7 +40,7 @@ def compute_life_stage(
     estimated_age_months: int | None = None,
     as_of: date | None = None,
 ) -> LifeStageResult:
-    """Compute species- and size-adjusted life stage based on AAHA / AAFP guidelines."""
+  # Compute species- and size-adjusted life stage based on AAHA / AAFP guidelines.
     if birth_date is not None:
         age_months = compute_age_months(birth_date, as_of=as_of)
     elif estimated_age_months is not None:

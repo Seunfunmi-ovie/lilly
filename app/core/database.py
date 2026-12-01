@@ -31,7 +31,7 @@ class Base(DeclarativeBase):
 
 
 def get_db() -> Generator[Session, None, None]:
-    """Yield a database session per request."""
+    #Yield a database session per request.
     db = SessionLocal()
     try:
         yield db

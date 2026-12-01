@@ -7,6 +7,7 @@ from app.controllers.medication_controller import router as medication_router
 from app.controllers.pet_controller import router as pet_router
 from app.controllers.reference_controller import router as reference_router
 from app.controllers.reminder_controller import router as reminder_router
+from app.controllers.vet_controller import router as vet_router
 
 __all__ = [
     "auth_router",
@@ -18,4 +19,5 @@ __all__ = [
     "care_router",
     "reminder_router",
     "dashboard_router",
+    "vet_router",
 ]

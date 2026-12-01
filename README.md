@@ -6,7 +6,7 @@ Species-aware pet care API for dog and cat owners.
 ```bash
 uv sync
 uv run alembic upgrade head
-uv run uvicorn main.lilly:app --reload --port 8000
+uv run uvicorn main.lilly:ap[reminder_controller.py](app/controllers/reminder_controller.py)p --reload --port 8000
 ```
 
 ## Run tests

@@ -19,6 +19,16 @@ class PetRepository:
         stmt = select(Pet).where(Pet.id == pet_id, Pet.owner_id == owner_id)
         return self.db.scalar(stmt)
 
+    def get_by_id(self, pet_id: int) -> Pet | None:
+        return self.db.get(Pet, pet_id)
+
+    def list_all_active(self, species: str | None = None) -> list[Pet]:
+        stmt = select(Pet).where(Pet.is_archived.is_(False))
+        if species:
+            stmt = stmt.where(Pet.species == species.lower().strip())
+        stmt = stmt.order_by(Pet.created_at.desc())
+        return list(self.db.scalars(stmt).all())
+
     def create(self, pet: Pet) -> Pet:
         self.db.add(pet)
         self.db.commit()

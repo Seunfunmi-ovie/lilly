@@ -14,7 +14,7 @@ from app.core.security import (
     login_rate_limiter,
     verify_password,
 )
-from app.models.user import User
+from app.models.user import User, VetDoctor
 from app.repositories.pet_repository import PetRepository
 from app.repositories.user_repository import UserRepository
 from app.schemas.auth import (
@@ -39,15 +39,34 @@ class AuthService:
                 detail="An account with this email already exists",
             )
 
+        if req.role == "vet_doctor" and not (req.license_number and req.license_number.strip()):
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="A veterinary license number is required to register as a vet doctor.",
+            )
+
         user = User(
             name=req.name.strip(),
             email=normalized_email,
             password_hash=hash_password(req.password),
+            role=req.role,
             time_zone=req.time_zone,
             region=req.region,
             is_verified=False,
         )
         user = self.users.create(user)
+
+        if req.role == "vet_doctor":
+            self.users.create_vet_doctor(
+                VetDoctor(
+                    user_id=user.id,
+                    license_number=req.license_number.strip(),  # type: ignore[union-attr]
+                    clinic_name=req.clinic_name,
+                    specialization=req.specialization,
+                    phone=req.phone,
+                )
+            )
+            self.db.refresh(user)
 
         verify_token = create_email_verification_token(user.id, user.email)
         email_service.send_email(

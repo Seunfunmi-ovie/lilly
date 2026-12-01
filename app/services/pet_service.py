@@ -2,13 +2,16 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy.orm import Session
 
 from app.core.life_stage import compute_life_stage
+from app.core.security import hash_password
 from app.core.species_data import BREED_CATALOG, DEFAULT_CARE_TASKS, VACCINE_CATALOG
 from app.models.care import CareTask
 from app.models.feeding import FeedingPlan
 from app.models.pet import BreedReference, Pet, VaccineCatalog
+from app.models.user import User, VetDoctor
 from app.repositories.care_repository import CareRepository
 from app.repositories.feeding_repository import FeedingRepository
 from app.repositories.pet_repository import PetRepository
+from app.repositories.user_repository import UserRepository
 from app.schemas.pet import (
     LifeStageInfo,
     PetCreateRequest,
@@ -33,6 +36,26 @@ def seed_reference_data(db: Session) -> None:
             added = True
     if added:
         db.commit()
+
+    # Seed the default Vet Doctor ("Dr. Lilly") if not already present
+    user_repo = UserRepository(db)
+    if user_repo.get_by_email("lilly.vet@lillypettracker.local") is None:
+        vet_user = User(
+            name="Lilly",
+            email="lilly.vet@lillypettracker.local",
+            password_hash=hash_password("LillyVet123!"),
+            role="vet_doctor",
+            is_verified=True,
+        )
+        vet_user = user_repo.create(vet_user)
+        user_repo.create_vet_doctor(
+            VetDoctor(
+                user_id=vet_user.id,
+                license_number="LILLY-VET-001",
+                clinic_name="Lilly Veterinary Clinic",
+                specialization="Small Animal Medicine (Dogs & Cats)",
+            )
+        )
 
 
 def _default_meal_times(meals_per_day: int) -> list[str]:

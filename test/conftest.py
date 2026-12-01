@@ -64,3 +64,26 @@ def register_and_auth(client: TestClient, email: str = "seun@example.com", name:
     data = resp.json()
     headers = {"Authorization": f"Bearer {data['access_token']}"}
     return headers, data["user"]["id"]
+
+
+def register_vet_and_auth(
+    client: TestClient,
+    email: str = "dr.lilly@vetclinic.com",
+    name: str = "Lilly",
+    license_number: str = "VCN-40219",
+) -> tuple[dict, int]:
+    resp = client.post(
+        "/api/v1/auth/register",
+        json={
+            "name": name,
+            "email": email,
+            "password": "vetpassword123",
+            "role": "vet_doctor",
+            "license_number": license_number,
+            "clinic_name": "Happy Paws Vet Clinic",
+        },
+    )
+    assert resp.status_code == 201, resp.text
+    data = resp.json()
+    headers = {"Authorization": f"Bearer {data['access_token']}"}
+    return headers, data["user"]["id"]

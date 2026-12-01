@@ -66,6 +66,7 @@ class VaccinationCreateRequest(BaseModel):
 class VaccinationResponse(BaseModel):
     id: int
     pet_id: int
+    administered_by_vet_id: int | None = None
     catalog_code: str | None
     vaccine_name: str
     date_given: date

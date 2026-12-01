@@ -6,6 +6,7 @@ from app.services.health_service import HealthService
 from app.services.medication_service import MedicationService
 from app.services.pet_service import PetService, seed_reference_data
 from app.services.reminder_service import ReminderService
+from app.services.vet_service import VetService
 
 __all__ = [
     "AuthService",
@@ -17,4 +18,5 @@ __all__ = [
     "CareService",
     "ReminderService",
     "DashboardService",
+    "VetService",
 ]

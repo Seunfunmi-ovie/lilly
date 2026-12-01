@@ -2,8 +2,9 @@ from fastapi import APIRouter, Depends, Response, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.dependencies import get_owned_pet
+from app.core.dependencies import get_owned_pet, get_pet_for_vet, get_vet_doctor
 from app.models.pet import Pet
+from app.models.user import User, VetDoctor
 from app.schemas.health import (
     AppointmentCreateRequest,
     AppointmentResponse,
@@ -72,10 +73,14 @@ def list_vaccinations(
 @router.post("/vaccinations", response_model=VaccinationResponse, status_code=status.HTTP_201_CREATED)
 def create_vaccination(
     req: VaccinationCreateRequest,
-    pet: Pet = Depends(get_owned_pet),
+    pet: Pet = Depends(get_pet_for_vet),
+    vet_ctx: tuple[User, VetDoctor] = Depends(get_vet_doctor),
     db: Session = Depends(get_db),
 ) -> VaccinationResponse:
-    return HealthService(db).create_vaccination(pet, req)
+    vet_user, vet_profile = vet_ctx
+    return HealthService(db).create_vaccination(
+        pet, req, vet_user=vet_user, vet_profile=vet_profile
+    )
 
 
 # ---- Preventives ----

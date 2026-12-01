@@ -2,11 +2,14 @@ from datetime import date, datetime, timedelta, timezone
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
+from app.core.email_service import email_service
 from app.core.life_stage import compute_life_stage
 from app.models.health import Appointment, PreventiveTreatment, VaccinationRecord, WeightEntry
 from app.models.pet import Pet
+from app.models.user import User, VetDoctor
 from app.repositories.health_repository import HealthRepository
 from app.repositories.pet_repository import PetRepository
+from app.repositories.user_repository import UserRepository
 from app.schemas.health import (
     AppointmentCreateRequest,
     AppointmentResponse,
@@ -60,6 +63,7 @@ class HealthService:
         self.db = db
         self.repo = HealthRepository(db)
         self.pet_repo = PetRepository(db)
+        self.user_repo = UserRepository(db)
 
     # ---- Appointments ----
     def _to_appointment_response(self, pet: Pet, appt: Appointment) -> AppointmentResponse:
@@ -161,6 +165,7 @@ class HealthService:
                 VaccinationResponse(
                     id=rec.id,
                     pet_id=rec.pet_id,
+                    administered_by_vet_id=rec.administered_by_vet_id,
                     catalog_code=rec.catalog_code,
                     vaccine_name=rec.vaccine_name,
                     date_given=rec.date_given,
@@ -223,29 +228,56 @@ class HealthService:
             certificate_summary=certificate,
         )
 
-    def create_vaccination(self, pet: Pet, req: VaccinationCreateRequest) -> VaccinationResponse:
+    def create_vaccination(
+        self,
+        pet: Pet,
+        req: VaccinationCreateRequest,
+        vet_user: User | None = None,
+        vet_profile: VetDoctor | None = None,
+    ) -> VaccinationResponse:
         next_due = req.next_due_date
         if next_due is None and req.catalog_code:
             cat_item = self.pet_repo.get_vaccine_by_code(req.catalog_code)
             if cat_item:
                 next_due = _add_months(req.date_given, cat_item.booster_interval_months)
 
+        vet_display = req.vet_name
+        if not vet_display and vet_user is not None:
+            vet_display = (
+                vet_user.name
+                if vet_user.name.lower().startswith("dr.")
+                else f"Dr. {vet_user.name}"
+            )
+        clinic_display = req.clinic or (vet_profile.clinic_name if vet_profile else None) or pet.regular_vet_clinic
+
         record = VaccinationRecord(
             pet_id=pet.id,
+            administered_by_vet_id=vet_profile.id if vet_profile else None,
             catalog_code=req.catalog_code,
             vaccine_name=req.vaccine_name.strip(),
             date_given=req.date_given,
             batch_number=req.batch_number,
-            vet_name=req.vet_name or pet.regular_vet_name,
-            clinic=req.clinic or pet.regular_vet_clinic,
+            vet_name=vet_display or pet.regular_vet_name,
+            clinic=clinic_display,
             next_due_date=next_due,
             notes=req.notes,
         )
         record = self.repo.create_vaccination(record)
         st = compute_due_status(record.next_due_date, due_soon_days=30)
+
+        owner = self.user_repo.get_by_id(pet.owner_id)
+        if owner is not None and vet_user is not None:
+            due_msg = f" Next booster due: {next_due.isoformat()}." if next_due else ""
+            email_service.send_email(
+                to_email=owner.email,
+                subject=f"[Lilly Pet Tracker] Vaccination recorded for {pet.name}",
+                body=f"{vet_display} logged {record.vaccine_name} for {pet.name} on {record.date_given.isoformat()}.{due_msg}",
+            )
+
         return VaccinationResponse(
             id=record.id,
             pet_id=record.pet_id,
+            administered_by_vet_id=record.administered_by_vet_id,
             catalog_code=record.catalog_code,
             vaccine_name=record.vaccine_name,
             date_given=record.date_given,

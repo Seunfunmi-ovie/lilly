@@ -18,11 +18,15 @@ class Medication(Base):
     pet_id: Mapped[int] = mapped_column(
         Integer, ForeignKey("pets.id", ondelete="CASCADE"), index=True, nullable=False
     )
+    prescribed_by_vet_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("vet_doctors.id", ondelete="SET NULL"), index=True, nullable=True
+    )
     name: Mapped[str] = mapped_column(String(160), nullable=False)
     dose_text: Mapped[str] = mapped_column(String(120), nullable=False)
     route: Mapped[str] = mapped_column(String(32), default="oral", nullable=False)  # oral|topical|injection|drops|other
     frequency_per_day: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
     schedule_times: Mapped[list[str]] = mapped_column(JSON, default=lambda: ["09:00"], nullable=False)
+    duration_days: Mapped[int | None] = mapped_column(Integer, nullable=True)
     start_date: Mapped[date] = mapped_column(Date, nullable=False)
     end_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     is_ongoing: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)

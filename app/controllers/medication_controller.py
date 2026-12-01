@@ -2,9 +2,14 @@ from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.dependencies import get_current_user, get_owned_pet
+from app.core.dependencies import (
+    get_current_user,
+    get_owned_pet,
+    get_pet_for_vet,
+    get_vet_doctor,
+)
 from app.models.pet import Pet
-from app.models.user import User
+from app.models.user import User, VetDoctor
 from app.schemas.medication import (
     DoseLogCreateRequest,
     DoseLogResponse,
@@ -30,17 +35,22 @@ def list_medications(
 @router.post("", response_model=MedicationResponse, status_code=status.HTTP_201_CREATED)
 def create_medication(
     req: MedicationCreateRequest,
-    pet: Pet = Depends(get_owned_pet),
+    pet: Pet = Depends(get_pet_for_vet),
+    vet_ctx: tuple[User, VetDoctor] = Depends(get_vet_doctor),
     db: Session = Depends(get_db),
 ) -> MedicationResponse:
-    return MedicationService(db).create_medication(pet, req)
+    vet_user, vet_profile = vet_ctx
+    return MedicationService(db).create_medication(
+        pet, req, vet_user=vet_user, vet_profile=vet_profile
+    )
 
 
 @router.patch("/{medication_id}", response_model=MedicationResponse)
 def update_medication(
     medication_id: int,
     req: MedicationUpdateRequest,
-    pet: Pet = Depends(get_owned_pet),
+    pet: Pet = Depends(get_pet_for_vet),
+    _vet_ctx: tuple[User, VetDoctor] = Depends(get_vet_doctor),
     db: Session = Depends(get_db),
 ) -> MedicationResponse:
     return MedicationService(db).update_medication(pet, medication_id, req)

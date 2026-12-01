@@ -44,6 +44,9 @@ class VaccinationRecord(Base):
     pet_id: Mapped[int] = mapped_column(
         Integer, ForeignKey("pets.id", ondelete="CASCADE"), index=True, nullable=False
     )
+    administered_by_vet_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("vet_doctors.id", ondelete="SET NULL"), index=True, nullable=True
+    )
     catalog_code: Mapped[str | None] = mapped_column(String(64), nullable=True)
     vaccine_name: Mapped[str] = mapped_column(String(160), nullable=False)
     date_given: Mapped[date] = mapped_column(Date, nullable=False)

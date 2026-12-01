@@ -1,9 +1,10 @@
 from datetime import date, datetime, timedelta, timezone
-from conftest import register_and_auth
+from conftest import register_and_auth, register_vet_and_auth
 
 
 def test_vaccines_preventives_weight_reminders_and_dashboard(client):
     headers, _ = register_and_auth(client)
+    vet_headers, _ = register_vet_and_auth(client)
 
     # Senior cat (>= 10 yrs) -> 5% weight sensitivity
     cat = client.post(
@@ -42,10 +43,18 @@ def test_vaccines_preventives_weight_reminders_and_dashboard(client):
         },
     )
 
-    # Log vaccination with catalog code (auto calculates next_due_date)
-    vax = client.post(
+    # Owner cannot log vaccinations themselves
+    owner_vax = client.post(
         f"/api/v1/pets/{cat['id']}/vaccinations",
         headers=headers,
+        json={"catalog_code": "cat_fvrcp", "vaccine_name": "FVRCP", "date_given": date.today().isoformat()},
+    )
+    assert owner_vax.status_code == 403
+
+    # Vet Doctor logs vaccination with catalog code (auto calculates next_due_date)
+    vax = client.post(
+        f"/api/v1/vet/patients/{cat['id']}/vaccinations",
+        headers=vet_headers,
         json={
             "catalog_code": "cat_fvrcp",
             "vaccine_name": "FVRCP",
@@ -54,6 +63,7 @@ def test_vaccines_preventives_weight_reminders_and_dashboard(client):
     )
     assert vax.status_code == 201
     assert vax.json()["next_due_date"] is not None
+    assert vax.json()["vet_name"] == "Dr. Lilly"
 
     # Appointment tomorrow triggers reminder (1 day before)
     appt_dt = (datetime.now(timezone.utc) + timedelta(days=1)).isoformat()

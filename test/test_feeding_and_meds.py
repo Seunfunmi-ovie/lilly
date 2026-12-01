@@ -1,9 +1,10 @@
 from datetime import date, datetime, timedelta, timezone
-from conftest import register_and_auth
+from conftest import register_and_auth, register_vet_and_auth
 
 
 def test_species_separation_feeding_medications_and_idempotency(client):
     headers, _ = register_and_auth(client)
+    vet_headers, _ = register_vet_and_auth(client)
 
     # Create a dog and a cat
     dog = client.post(
@@ -61,8 +62,8 @@ def test_species_separation_feeding_medications_and_idempotency(client):
     assert summary["appetite_alert"] is True
     assert summary["last_fed_by"] == "Oluwaseun"
 
-    # Medications and today's dose logging
-    med = client.post(
+    # Owner cannot prescribe medications themselves
+    owner_med_attempt = client.post(
         f"/api/v1/pets/{dog['id']}/medications",
         headers=headers,
         json={
@@ -71,9 +72,29 @@ def test_species_separation_feeding_medications_and_idempotency(client):
             "route": "oral",
             "frequency_per_day": 1,
             "schedule_times": ["09:00"],
+            "duration_days": 7,
+            "start_date": date.today().isoformat(),
+        },
+    )
+    assert owner_med_attempt.status_code == 403
+
+    # Vet Doctor prescribes medication with duration_days -> reflects on owner's pet page
+    med = client.post(
+        f"/api/v1/vet/patients/{dog['id']}/medications",
+        headers=vet_headers,
+        json={
+            "name": "Amoxicillin",
+            "dose_text": "250mg",
+            "route": "oral",
+            "frequency_per_day": 1,
+            "schedule_times": ["09:00"],
+            "duration_days": 7,
             "start_date": date.today().isoformat(),
         },
     ).json()
+    assert med["duration_days"] == 7
+    assert med["end_date"] == (date.today() + timedelta(days=6)).isoformat()
+
     today_doses = client.get(f"/api/v1/pets/{dog['id']}/medications/today", headers=headers).json()
     assert len(today_doses) == 1
 

@@ -13,6 +13,7 @@ from app.controllers import (
     pet_router,
     reference_router,
     reminder_router,
+    vet_router,
 )
 from app.core.config import get_settings
 from app.core.database import Base, SessionLocal, engine
@@ -80,6 +81,7 @@ def create_app() -> FastAPI:
         care_router,
         reminder_router,
         dashboard_router,
+        vet_router,
     ):
         application.include_router(router, prefix=api_prefix)
 

@@ -4,7 +4,37 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="2f1288b0-aeb1-493d-9918-bbd143f7dc16" name="Changes" comment="" />
+    <list default="true" id="2f1288b0-aeb1-493d-9918-bbd143f7dc16" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/alembic/env.py" beforeDir="false" afterPath="$PROJECT_DIR$/alembic/env.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/controllers/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/controllers/__init__.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/controllers/health_controller.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/controllers/health_controller.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/controllers/medication_controller.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/controllers/medication_controller.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/core/database.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/core/database.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/core/dependencies.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/core/dependencies.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/core/email_service.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/core/email_service.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/core/life_stage.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/core/life_stage.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/models/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/models/__init__.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/models/health.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/models/health.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/models/medication.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/models/medication.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/models/user.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/models/user.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/repositories/pet_repository.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/repositories/pet_repository.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/repositories/user_repository.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/repositories/user_repository.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/schemas/auth.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/schemas/auth.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/schemas/health.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/schemas/health.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/schemas/medication.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/schemas/medication.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/services/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/services/__init__.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/services/auth_service.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/services/auth_service.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/services/health_service.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/services/health_service.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/services/medication_service.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/services/medication_service.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/services/pet_service.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/services/pet_service.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lilly.db" beforeDir="false" afterPath="$PROJECT_DIR$/lilly.db" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/lilly.py" beforeDir="false" afterPath="$PROJECT_DIR$/main/lilly.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/test/conftest.py" beforeDir="false" afterPath="$PROJECT_DIR$/test/conftest.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/test/test_feeding_and_meds.py" beforeDir="false" afterPath="$PROJECT_DIR$/test/test_feeding_and_meds.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/test/test_health_and_reminders.py" beforeDir="false" afterPath="$PROJECT_DIR$/test/test_health_and_reminders.py" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -53,9 +83,9 @@
     &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
     &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
     &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;master&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
     &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;/home/semi/PycharmProjects/lilly&quot;,
+    &quot;last_opened_file_path&quot;: &quot;/home/semi/Downloads/shopapi&quot;,
     &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
     &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
     &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,

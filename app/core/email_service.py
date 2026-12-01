@@ -18,7 +18,7 @@ class SentEmailRecord:
 
 
 class EmailService:
-    """Sends transactional and reminder emails via SMTP or records them in dev mode."""
+#Sends transactional and reminder emails via SMTP or records them in dev mode.
 
     def __init__(self) -> None:
         self.outbox: list[SentEmailRecord] = []
