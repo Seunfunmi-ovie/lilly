@@ -48,7 +48,7 @@ class Settings(BaseSettings):
     smtp_port: int = 587
     smtp_username: str = ""
     smtp_password: str = ""
-    smtp_from: str = "no-reply@lillypettracker.local"
+    smtp_from: str = "no-reply@lillypettracker.com"
     smtp_use_tls: bool = True
 
     # Background reminder scheduler

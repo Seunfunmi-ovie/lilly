@@ -38,11 +38,17 @@ def seed_reference_data(db: Session) -> None:
         db.commit()
 
     # Seed the default Vet Doctor ("Dr. Lilly") if not already present
+    # Also migrate legacy .local email if present so pydantic EmailStr validation passes
     user_repo = UserRepository(db)
-    if user_repo.get_by_email("lilly.vet@lillypettracker.local") is None:
+    legacy_vet = user_repo.get_by_email("lilly.vet@lillypettracker.local")
+    if legacy_vet is not None and user_repo.get_by_email("lilly.vet@lillypettracker.com") is None:
+        legacy_vet.email = "lilly.vet@lillypettracker.com"
+        user_repo.update(legacy_vet)
+
+    if user_repo.get_by_email("lilly.vet@lillypettracker.com") is None:
         vet_user = User(
             name="Lilly",
-            email="lilly.vet@lillypettracker.local",
+            email="lilly.vet@lillypettracker.com",
             password_hash=hash_password("LillyVet123!"),
             role="vet_doctor",
             is_verified=True,

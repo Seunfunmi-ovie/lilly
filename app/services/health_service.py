@@ -127,8 +127,8 @@ class HealthService:
             setattr(appt, field, val)
         appt = self.repo.save_appointment(appt)
 
-        # If a weight was logged during the visit, also store it in the weight history
-        if req.weight_kg is not None and req.status == "completed":
+        # If a weight was logged during a completed visit, also store it in the weight history
+        if req.weight_kg is not None and appt.status == "completed":
             self.repo.create_weight(
                 WeightEntry(
                     pet_id=pet.id,

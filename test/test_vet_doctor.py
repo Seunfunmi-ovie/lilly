@@ -75,3 +75,18 @@ def test_vet_doctor_access_across_all_owners_and_email_notifications(client):
     # Owner 2 received email notifications for the prescription & vaccination
     assert any(m.to == "owner2@example.com" and "prescription" in m.subject.lower() for m in email_service.outbox)
     assert any(m.to == "owner2@example.com" and "vaccination" in m.subject.lower() for m in email_service.outbox)
+
+
+def test_seeded_dr_lilly_can_login_and_view_patients(client):
+    login_resp = client.post(
+        "/api/v1/auth/login",
+        json={"email": "lilly.vet@lillypettracker.com", "password": "LillyVet123!"},
+    )
+    assert login_resp.status_code == 200, login_resp.text
+    data = login_resp.json()
+    assert data["user"]["role"] == "vet_doctor"
+    assert data["user"]["name"] == "Lilly"
+
+    vet_headers = {"Authorization": f"Bearer {data['access_token']}"}
+    patients_resp = client.get("/api/v1/vet/patients", headers=vet_headers)
+    assert patients_resp.status_code == 200

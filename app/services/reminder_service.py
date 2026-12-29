@@ -280,5 +280,6 @@ class ReminderService:
     def evaluate_all_users(self) -> int:
         total = 0
         for user in self.users.list_all():
-            total += self.evaluate_due_reminders_for_user(user)
+            if user.role == "owner":
+                total += self.evaluate_due_reminders_for_user(user)
         return total
